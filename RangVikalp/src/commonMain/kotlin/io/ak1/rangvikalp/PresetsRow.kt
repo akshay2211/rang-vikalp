@@ -37,6 +37,8 @@ import kotlin.math.min
  * - Tapping a swatch loads its color into [state].
  * - Tapping shuffle calls [onShuffle] to pick the next color; default skips
  *   the currently selected swatch so it always actually changes.
+ * - [onSwatchSelected] fires on every swatch tap, including a tap on the
+ *   already-selected color that produces no state change.
  *
  * Pieces are also public ([ShuffleButton], [PresetSwatch]) for custom layouts.
  */
@@ -46,6 +48,7 @@ fun PresetsRow(
     presets: List<Color>,
     modifier: Modifier = Modifier,
     colors: RangVikalpColors = defaultRangVikalpColors(),
+    onSwatchSelected: (Color) -> Unit = {},
     swatchSize: Dp = 30.dp,
     onShuffle: () -> Color = {
         val current = state.color.copy(alpha = 1f)
@@ -69,7 +72,10 @@ fun PresetsRow(
                 color = c,
                 selected = c == current,
                 size = swatchSize,
-                onClick = { state.setFromColor(c) },
+                onClick = {
+                    state.setFromColor(c)
+                    onSwatchSelected(c)
+                },
             )
         }
     }

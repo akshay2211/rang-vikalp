@@ -66,6 +66,9 @@ enum class RangVikalpTab(val label: String) {
  * @param initialTab     which tab the picker opens on
  * @param showTabs       set false to hide the tab strip and render only [initialTab]
  * @param onColorChange  called whenever the picked color changes
+ * @param onSwatchSelected called when the user taps a preset swatch, even when
+ *                       it is already the picked color. Use this to react to
+ *                       an explicit selection that produces no color change.
  */
 @Composable
 fun RangVikalp(
@@ -77,6 +80,7 @@ fun RangVikalp(
     initialTab: RangVikalpTab = RangVikalpTab.Preset,
     showTabs: Boolean = true,
     onColorChange: (Color) -> Unit = {},
+    onSwatchSelected: (Color) -> Unit = {},
 ) {
     // Emit only when the composed color actually changes — avoid duplicate
     // callbacks while a drag is in progress on the same axis.
@@ -111,16 +115,18 @@ fun RangVikalp(
             ) {
                 when (selectedTab) {
                     RangVikalpTab.Preset -> PresetView(
-                        state         = state,
-                        presetGroups  = presetGroups,
-                        colors        = colors,
-                        modifier      = Modifier.fillMaxHeight(),
+                        state            = state,
+                        presetGroups     = presetGroups,
+                        colors           = colors,
+                        onSwatchSelected = onSwatchSelected,
+                        modifier         = Modifier.fillMaxHeight(),
                     )
                     RangVikalpTab.Custom -> CustomView(
-                        state    = state,
-                        presets  = presets,
-                        colors   = colors,
-                        modifier = Modifier.fillMaxHeight(),
+                        state            = state,
+                        presets          = presets,
+                        colors           = colors,
+                        onSwatchSelected = onSwatchSelected,
+                        modifier         = Modifier.fillMaxHeight(),
                     )
                 }
             }
@@ -142,15 +148,17 @@ private fun PresetView(
     state: RangVikalpState,
     presetGroups: List<List<Color>>,
     colors: RangVikalpColors,
+    onSwatchSelected: (Color) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     // Top-anchored swatches + bottom-anchored hex row — any extra height
     // imposed by the shared-size wrapper is absorbed by the middle weight(1f).
     Column(modifier = modifier.fillMaxWidth()) {
         PresetSwatches(
-            state    = state,
-            families = presetGroups,
-            colors   = colors,
+            state            = state,
+            families         = presetGroups,
+            colors           = colors,
+            onSwatchSelected = onSwatchSelected,
         )
         Spacer(Modifier.weight(1f, fill = true).heightIn(min = 14.dp))
         HexRow(state = state, colors = colors)
@@ -162,6 +170,7 @@ private fun CustomView(
     state: RangVikalpState,
     presets: List<Color>,
     colors: RangVikalpColors,
+    onSwatchSelected: (Color) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     // Same anchoring rule as PresetView: SV box + sliders pinned to top,
@@ -191,9 +200,10 @@ private fun CustomView(
         HexRow(state = state, colors = colors)
         Spacer(Modifier.height(12.dp))
         PresetsRow(
-            state    = state,
-            presets  = presets,
-            colors   = colors,
+            state            = state,
+            presets          = presets,
+            colors           = colors,
+            onSwatchSelected = onSwatchSelected,
         )
     }
 }
