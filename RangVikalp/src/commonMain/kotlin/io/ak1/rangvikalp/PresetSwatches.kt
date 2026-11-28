@@ -48,6 +48,8 @@ import androidx.compose.ui.unit.dp
  * @param families e.g. [colorArray] — list of color-shade groups
  * @param representativeIndex which shade within each family is shown in the
  *                            top grid (defaults to the mid-tone)
+ * @param onSwatchSelected called on every swatch tap, including a tap on the
+ *                         already-selected color (which emits no state change)
  */
 @Composable
 fun PresetSwatches(
@@ -55,6 +57,7 @@ fun PresetSwatches(
     families: List<List<Color>>,
     modifier: Modifier = Modifier,
     colors: RangVikalpColors = defaultRangVikalpColors(),
+    onSwatchSelected: (Color) -> Unit = {},
     columnsPerRow: Int = 5,
     representativeIndex: Int = 5,
     familySwatchSize: Dp = 24.dp,
@@ -94,7 +97,7 @@ fun PresetSwatches(
                         accent = colors.accent,
                         onClick = {
                             activeFamily = familyIdx
-                            state.setFromColor(rep)
+                            selectSwatch(state, rep, onSwatchSelected)
                         },
                     )
                 }
@@ -135,7 +138,7 @@ fun PresetSwatches(
                                         selected = shade == current,
                                         accent = colors.accent,
                                         onClick = {
-                                            state.setFromColor(shade)
+                                            selectSwatch(state, shade, onSwatchSelected)
                                         },
                                     )
                                 }
@@ -187,6 +190,16 @@ private fun Swatch(
                 .background(color),
         )
     }
+}
+
+/** Load [color] and report the tap, even when the color is already selected. */
+private fun selectSwatch(
+    state: RangVikalpState,
+    color: Color,
+    onSwatchSelected: (Color) -> Unit,
+) {
+    state.setFromColor(color)
+    onSwatchSelected(color)
 }
 
 /** Find the index of the first family containing a color equal to [c]; -1 if none. */
